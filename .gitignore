@@ -1,0 +1,43 @@
+# Fichiers de log
+*.log
+logs/
+*.cache
+
+# Cache PHP
+*.phpunit.result.cache
+.phpunit.cache/
+
+# Vendor / dépendances Composer
+/vendor/
+
+# Configuration locale
+.env
+.env.local
+.env.*.local
+
+# Fichiers temporaires et système
+*.swp
+*.swo
+*.bak
+*.tmp
+*.DS_Store
+Thumbs.db
+
+# IDE / éditeurs
+.idea/
+.vscode/
+*.iml
+
+# Composer
+composer.lock
+
+# Tests / rapports de couverture
+coverage/
+build/
+tests/_output/
+
+# Autres fichiers à ignorer selon projet
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
