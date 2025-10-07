@@ -39,29 +39,48 @@ return function (App $app) {
     // ======================
     // Auth: POST /login
     // ======================
-    $app->post('/login', function (Request $request, Response $response) use ($jwtSecret) {
+    $app->post('/login', function (Request $request, Response $response) use ($jwtSecret, $loginDAO) {
         $data = (array)$request->getParsedBody();
-        $username = trim($data['username'] ?? 'samy');
-        $password = trim($data['password'] ?? '785');
+        $username = trim($data['username'] ?? '');
+        $password = trim($data['password'] ?? '');
 
-        // ⚠️ Simple démo
-        $ok = ($username === 'admin' && $password === 'admin')
-            || ($username === 'samy' && $password === '785');
+        // Validation des champs
+        if (empty($username) || empty($password)) {
+            $response->getBody()->write(json_encode(['error' => 'Username et password requis']));
+            return $response->withHeader('Content-Type', 'application/json')->withStatus(400);
+        }
+
+        // Vérification sécurisée avec password_verify via LoginDAO
+        $ok = $loginDAO->checkCredentials($username, $password);
 
         if (!$ok) {
             $response->getBody()->write(json_encode(['error' => 'Identifiants invalides']));
             return $response->withHeader('Content-Type', 'application/json')->withStatus(401);
         }
 
+        // Récupérer les infos de l'utilisateur
+        $user = $loginDAO->getByUsername($username);
+
         $now = time();
         $payload = [
             'iat' => $now,
             'exp' => $now + 3600,
-            'data' => ['username' => $username]
+            'data' => [
+                'username' => $username,
+                'user_id' => $user['id_user'] ?? null,
+                'email' => $user['email'] ?? null
+            ]
         ];
         $token = JWT::encode($payload, $jwtSecret, 'HS256');
 
-        $response->getBody()->write(json_encode(['token' => $token]));
+        $response->getBody()->write(json_encode([
+            'token' => $token,
+            'user' => [
+                'id' => $user['id_user'] ?? null,
+                'username' => $username,
+                'email' => $user['email'] ?? null
+            ]
+        ]));
         return $response->withHeader('Content-Type', 'application/json');
     });
 
