@@ -13,7 +13,7 @@ logs/
 # Configuration locale
 .env
 .env.local
-.env.*.local
+.env.*.loca
 
 # Fichiers temporaires et système
 *.swp
