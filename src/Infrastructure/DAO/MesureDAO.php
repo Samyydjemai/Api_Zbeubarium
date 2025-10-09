@@ -23,4 +23,14 @@ class MesureDAO {
         $stmt = $this->pdo->prepare("INSERT INTO mesures (id_capteur, horodatage, valeur) VALUES (?, ?, ?)");
         return $stmt->execute([$idCapteur, $horodatage, $valeur]);
     }
+
+    public function update(int $id, int $idCapteur, string $horodatage, float $valeur): bool {
+        $stmt = $this->pdo->prepare("UPDATE mesures SET id_capteur = ?, horodatage = ?, valeur = ? WHERE id_mesure = ?");
+        return $stmt->execute([$idCapteur, $horodatage, $valeur, $id]);
+    }
+
+    public function delete(int $id): bool {
+        $stmt = $this->pdo->prepare("DELETE FROM mesures WHERE id_mesure = ?");
+        return $stmt->execute([$id]);
+    }
 }

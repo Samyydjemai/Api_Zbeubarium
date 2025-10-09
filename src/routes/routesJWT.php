@@ -41,10 +41,11 @@ return function (App $app) {
     // ======================
     $app->post('/login', function (Request $request, Response $response) use ($jwtSecret) {
         $data = (array)$request->getParsedBody();
-        $username = trim($data['username'] ?? 'samy');
-        $password = trim($data['password'] ?? '785');
+        $username = trim($data['username'] ?? '');
+        $password = trim($data['password'] ?? '');
 
-        // ⚠️ Simple démo
+        // Authentification simple avec credentials en dur (pour l'API)
+        // Cette route ne touche PAS à la table login
         $ok = ($username === 'admin' && $password === 'admin')
             || ($username === 'samy' && $password === '785');
 
