@@ -119,8 +119,15 @@ test_api "GET" "/getalllogin" "" "GET tous les utilisateurs" "true" > /dev/null
 test_api "GET" "/getalllogin?id_user=1" "" "GET utilisateur par ID" "true" > /dev/null
 test_api "POST" "/addlogin" '{"username":"testuser","password":"testpass","email":"test@example.com"}' "POST ajouter utilisateur" "true" > /dev/null
 
-# 8. USERS (Slim Actions)
-echo -e "${BLUE}=== 8. USERS (Slim Framework Actions) ===${NC}\n"
+# 8. FAVORIS (CRUD)
+echo -e "${BLUE}=== 8. FAVORIS (CRUD) ===${NC}\n"
+test_api "GET" "/getfavbyuserid?id_user=1" "" "GET favoris par user ID" "true" > /dev/null
+test_api "POST" "/addfavoris" '{"id_user":1,"nom_plante":"Basilic","description":"Plante aromatique","image_url":"https://example.com/basilic.jpg"}' "POST ajouter favori" "true" > /dev/null
+test_api "PUT" "/modifierfavoris" '{"id_favori":1,"id_user":1,"nom_plante":"Basilic Modifié","description":"Description mise à jour","image_url":"https://example.com/basilic2.jpg"}' "PUT modifier favori" "true" > /dev/null
+test_api "DELETE" "/deletefavoris" '{"id_favori":999}' "DELETE supprimer favori (test)" "true" > /dev/null
+
+# 9. USERS (Slim Actions)
+echo -e "${BLUE}=== 9. USERS (Slim Framework Actions) ===${NC}\n"
 test_api "GET" "/users" "" "GET liste users (InMemory)" "false" > /dev/null
 test_api "GET" "/users/1" "" "GET user par ID (InMemory)" "false" > /dev/null
 

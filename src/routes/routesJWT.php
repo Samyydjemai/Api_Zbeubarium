@@ -13,6 +13,7 @@ require_once __DIR__ . '/../Infrastructure/DAO/MesureDAO.php';
 require_once __DIR__ . '/../Infrastructure/DAO/ETATPompeDAO.php';
 require_once __DIR__ . '/../Infrastructure/DAO/ETATLumiereDAO.php';
 require_once __DIR__ . '/../Infrastructure/DAO/loginDAO.php';
+require_once __DIR__ . '/../Infrastructure/DAO/FavorisDAO.php';
 
 return function (App $app) {
 
@@ -25,6 +26,7 @@ return function (App $app) {
     $pompeDAO   = new ETATPOMPEDAO($pdo);
     $lumiereDAO = new ETATLumiereDAO($pdo);
     $loginDAO   = new LoginDAO($pdo);
+    $favorisDAO = new FavorisDAO($pdo);
 
     // ======================
     // Clé JWT
@@ -262,6 +264,71 @@ return function (App $app) {
             $payload = ['success' => $ok];
         } else {
             $payload = ['error' => 'id_user requis'];
+            $response = $response->withStatus(400);
+        }
+        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
+    })->add($jwtMiddleware);
+
+    // ======================
+    // FAVORIS (CRUD)
+    // ======================
+    $app->get('/getfavbyuserid', function ($request, $response) use ($favorisDAO) {
+        $params = $request->getQueryParams();
+        if (isset($params['id_user'])) {
+            $result = $favorisDAO->getByUserId((int)$params['id_user']);
+        } else {
+            $result = ['error' => 'id_user requis'];
+            $response = $response->withStatus(400);
+        }
+        $response->getBody()->write(json_encode($result, JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
+    })->add($jwtMiddleware);
+
+    $app->post('/addfavoris', function ($request, $response) use ($favorisDAO) {
+        $data = (array)json_decode((string)$request->getBody(), true);
+        if (!empty($data['id_user']) && !empty($data['nom_plante'])) {
+            $ok = $favorisDAO->insert(
+                (int)$data['id_user'],
+                (string)$data['nom_plante'],
+                $data['description'] ?? null,
+                $data['image_url'] ?? null
+            );
+            $payload = ['success' => $ok];
+        } else {
+            $payload = ['error' => 'id_user et nom_plante requis'];
+            $response = $response->withStatus(400);
+        }
+        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
+    })->add($jwtMiddleware);
+
+    $app->put('/modifierfavoris', function ($request, $response) use ($favorisDAO) {
+        $data = (array)json_decode((string)$request->getBody(), true);
+        if (!empty($data['id_favori']) && !empty($data['id_user']) && !empty($data['nom_plante'])) {
+            $ok = $favorisDAO->update(
+                (int)$data['id_favori'],
+                (int)$data['id_user'],
+                (string)$data['nom_plante'],
+                $data['description'] ?? null,
+                $data['image_url'] ?? null
+            );
+            $payload = ['success' => $ok];
+        } else {
+            $payload = ['error' => 'id_favori, id_user et nom_plante requis'];
+            $response = $response->withStatus(400);
+        }
+        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
+    })->add($jwtMiddleware);
+
+    $app->delete('/deletefavoris', function ($request, $response) use ($favorisDAO) {
+        $data = (array)json_decode((string)$request->getBody(), true);
+        if (!empty($data['id_favori'])) {
+            $ok = $favorisDAO->delete((int)$data['id_favori']);
+            $payload = ['success' => $ok];
+        } else {
+            $payload = ['error' => 'id_favori requis'];
             $response = $response->withStatus(400);
         }
         $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE));
