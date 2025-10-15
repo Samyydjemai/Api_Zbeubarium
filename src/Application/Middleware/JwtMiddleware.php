@@ -45,8 +45,8 @@ class JwtMiddleware implements MiddlewareInterface
         } catch (\Throwable $e) {
             $resp = new \Slim\Psr7\Response();
             $resp->getBody()->write(json_encode([
-                'error' => 'Token invalide'
-                // 'detail' => $e->getMessage() // à activer seulement en dev
+                'error' => 'Token invalide',
+                'detail' => $e->getMessage() // à activer seulement en dev
             ]));
             return $resp->withHeader('Content-Type','application/json')->withStatus(401);
         }
